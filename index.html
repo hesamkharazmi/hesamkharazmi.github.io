@@ -16,27 +16,29 @@
 <link rel="icon" type="image/svg+xml" href="favicon.svg">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600;700&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600;700&family=IBM+Plex+Sans:wght@500;600;700&display=swap" rel="stylesheet">
 <style>
 :root{
   color-scheme:dark;
-  --bg:#070b11;
-  --panel:#0c131c;
-  --panel-2:#101924;
-  --line:#1b2735;
-  --line-2:#27384c;
-  --text:#d9e2ec;
-  --text-bright:#f3f7fb;
-  --muted:#8a99ad;
-  --dim:#5f7085;
+  --bg:#060a0f;
+  --panel:#0b121b;
+  --panel-2:#0f1823;
+  --line:#1b2837;
+  --line-2:#293b50;
+  --text:#dbe4ee;
+  --text-bright:#f4f8fc;
+  --muted:#8999ae;
+  --dim:#5e7086;
   --green:#8be9a8;
   --cyan:#6dd3ff;
   --amber:#ffc66d;
   --violet:#c3a6ff;
   --red:#ff8195;
-  --mono:"JetBrains Mono",ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;
-  --display:"Space Grotesk","JetBrains Mono",system-ui,sans-serif;
-  --radius:14px;
+  --ubuntu:#e95420;
+  --mono:"IBM Plex Mono",ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;
+  --sans:"IBM Plex Sans","IBM Plex Mono",system-ui,sans-serif;
+  --display:"IBM Plex Sans","IBM Plex Mono",system-ui,sans-serif;
+  --radius:12px;
 }
 *{box-sizing:border-box}
 html{scroll-behavior:smooth}
@@ -46,7 +48,7 @@ body{
   background:var(--bg);
   color:var(--text);
   font-family:var(--mono);
-  font-size:14px;
+  font-size:15px;
   line-height:1.65;
   -webkit-font-smoothing:antialiased;
   text-rendering:optimizeLegibility;
@@ -104,9 +106,12 @@ a:focus-visible,button:focus-visible,input:focus-visible{outline:2px solid var(-
   font-weight:600;
   letter-spacing:.01em;
 }
-.brand .mark{color:var(--green);margin-right:8px}
-.brand .tilde{color:var(--cyan)}
-.brand:hover .brand-name{color:var(--green)}
+.brand .brand-user,.brand .brand-host{color:var(--green);font-weight:600}
+.brand .brand-at,.brand .brand-colon{color:var(--dim)}
+.brand .brand-path{color:var(--cyan)}
+.brand .brand-sigil{color:var(--violet);margin-left:.35ch}
+.brand:hover .brand-host{color:var(--cyan)}
+.brand:hover .brand-path{color:var(--green)}
 .nav{
   display:flex;
   align-items:center;
@@ -128,7 +133,9 @@ a:focus-visible,button:focus-visible,input:focus-visible{outline:2px solid var(-
   cursor:pointer;
   transition:color .18s ease,background .18s ease;
 }
+.nav button::before{content:"$ ";color:var(--dim);transition:color .18s ease}
 .nav a:hover,.nav button:hover{color:var(--text-bright);background:rgba(255,255,255,.05)}
+.nav button:hover::before{color:var(--green)}
 .top-status{
   display:inline-flex;
   align-items:center;
@@ -162,50 +169,110 @@ a:focus-visible,button:focus-visible,input:focus-visible{outline:2px solid var(-
 
 /* ---------- terminal window ---------- */
 .window{
+  position:relative;
   display:flex;
   flex-direction:column;
   min-height:560px;
   overflow:hidden;
-  border:1px solid var(--line);
+  border:1px solid #223247;
   border-radius:var(--radius);
-  background:linear-gradient(180deg,rgba(16,24,35,.96),rgba(8,13,20,.98));
-  box-shadow:0 34px 90px -34px rgba(0,0,0,.9),0 0 0 1px rgba(255,255,255,.02) inset;
+  background:linear-gradient(180deg,rgba(14,23,34,.97),rgba(6,11,17,.99));
+  box-shadow:0 0 0 1px rgba(139,233,168,.04) inset,0 34px 90px -30px rgba(0,0,0,.95),0 0 70px -34px rgba(139,233,168,.3);
+  animation:windowIn .5s cubic-bezier(.2,.8,.2,1) both;
+}
+@keyframes windowIn{from{opacity:0;transform:translateY(10px) scale(.995)}to{opacity:1;transform:none}}
+.window::before{
+  content:"";
+  position:absolute;
+  top:0;
+  left:8%;
+  right:8%;
+  z-index:2;
+  height:1px;
+  pointer-events:none;
+  background:linear-gradient(90deg,transparent,rgba(139,233,168,.85),rgba(109,211,255,.55),transparent);
 }
 .titlebar{
-  display:flex;
+  display:grid;
+  grid-template-columns:1fr minmax(0,auto) 1fr;
   align-items:center;
-  gap:12px;
-  padding:10px 14px;
+  gap:10px;
+  padding:8px 12px;
   border-bottom:1px solid var(--line);
-  background:linear-gradient(180deg,#121b27,#0c141e);
+  background:linear-gradient(180deg,#172332,#0d1621);
   user-select:none;
 }
-.dots{display:flex;gap:7px;flex:none;width:58px}
-.dots i{display:block;width:11px;height:11px;border-radius:50%}
-.dots i:nth-child(1){background:#ff5f57;box-shadow:0 0 10px rgba(255,95,87,.25)}
-.dots i:nth-child(2){background:#febc2e;box-shadow:0 0 10px rgba(254,188,46,.22)}
-.dots i:nth-child(3){background:#28c840;box-shadow:0 0 10px rgba(40,200,64,.22)}
+.title-left{display:flex;align-items:center;gap:8px;min-width:0}
+.tux-icon{
+  flex:none;
+  display:inline-flex;
+  align-items:center;
+  justify-content:center;
+  width:30px;
+  height:30px;
+  border:1px solid rgba(139,233,168,.24);
+  border-radius:8px;
+  background:radial-gradient(circle at 50% 28%,rgba(139,233,168,.24),rgba(109,211,255,.06));
+  box-shadow:0 0 18px -6px rgba(139,233,168,.45);
+}
+.tux-icon svg{display:block;width:24px;height:24px;filter:drop-shadow(0 0 6px rgba(139,233,168,.25))}
+.app-title{
+  color:var(--text);
+  font-family:var(--sans);
+  font-size:.76rem;
+  font-weight:600;
+  letter-spacing:.01em;
+  white-space:nowrap;
+}
+.tty-badge{
+  padding:1px 5px;
+  border:1px solid rgba(139,233,168,.28);
+  border-radius:4px;
+  background:rgba(139,233,168,.07);
+  color:var(--green);
+  font-size:.58rem;
+  line-height:1.45;
+  letter-spacing:.06em;
+}
 .window-title{
-  flex:1;
+  justify-self:center;
   min-width:0;
-  text-align:center;
+  max-width:100%;
+  padding:4px 12px;
+  border:1px solid rgba(255,255,255,.055);
+  border-radius:7px;
+  background:rgba(5,10,16,.55);
   color:var(--muted);
-  font-size:.72rem;
+  font-size:.7rem;
   white-space:nowrap;
   overflow:hidden;
   text-overflow:ellipsis;
 }
-.window-meta{flex:none;width:58px;text-align:right;color:var(--dim);font-size:.64rem;letter-spacing:.04em}
+.tab-dot{
+  display:inline-block;
+  width:6px;
+  height:6px;
+  margin-right:7px;
+  border-radius:50%;
+  background:var(--green);
+  vertical-align:1px;
+  box-shadow:0 0 8px rgba(139,233,168,.55);
+}
+.win-controls{justify-self:end;display:flex;align-items:center;gap:4px;color:var(--dim);font-size:.66rem;line-height:1}
+.win-controls span{display:inline-flex;align-items:center;justify-content:center;width:22px;height:22px;border-radius:5px}
 
 .terminal{
   flex:1 1 auto;
   min-height:440px;
-  max-height:648px;
+  max-height:min(84vh,900px);
   overflow-y:auto;
   overscroll-behavior:contain;
   padding:18px 22px 16px;
-  font-size:.84rem;
-  line-height:1.72;
+  background-image:
+    radial-gradient(ellipse at 100% 100%,rgba(139,233,168,.04),transparent 55%),
+    repeating-linear-gradient(0deg,rgba(255,255,255,.012) 0 1px,transparent 1px 3px);
+  font-size:.9rem;
+  line-height:1.68;
   scrollbar-color:#24344a transparent;
   scrollbar-width:thin;
 }
@@ -213,10 +280,17 @@ a:focus-visible,button:focus-visible,input:focus-visible{outline:2px solid var(-
 .terminal::-webkit-scrollbar-track{background:transparent}
 .terminal::-webkit-scrollbar-thumb{background:#223144;border-radius:999px;border:3px solid transparent;background-clip:padding-box}
 .terminal::-webkit-scrollbar-thumb:hover{background:#33485f;border:3px solid transparent;background-clip:padding-box}
-.term-block{margin:0 0 6px}
+.term-block{margin:0 0 10px}
 .term-block:last-child{margin-bottom:0}
 .term-block.new{animation:rise .18s ease both}
 @keyframes rise{from{opacity:0;transform:translateY(4px)}to{opacity:1;transform:none}}
+@keyframes bootIn{from{opacity:0;transform:translateY(5px)}to{opacity:1;transform:none}}
+.boot-anim .boot{opacity:0}
+.boot-anim .boot.revealed{animation:bootIn .34s ease both}
+.boot-anim .boot .out{opacity:0}
+.boot-anim .boot .out.out-reveal{animation:rise .26s ease both}
+.typing::after{content:"▋";margin-left:1px;color:var(--green);animation:blink 1s steps(1) infinite}
+@keyframes blink{50%{opacity:0}}
 
 .term-line{white-space:pre-wrap;word-break:break-word}
 .term-line.cmdline{display:flex;flex-wrap:wrap;align-items:baseline;column-gap:1ch}
@@ -227,14 +301,14 @@ a:focus-visible,button:focus-visible,input:focus-visible{outline:2px solid var(-
 .prompt .sigil{color:var(--violet);margin-left:.5ch}
 .cmd-text{color:var(--text-bright)}
 .dim{color:var(--muted)}
+.ok{color:var(--green)}
 .out{margin-top:1px}
 .out p{margin:0 0 .42em}
 .out p:last-child{margin-bottom:0}
 .out strong{color:var(--text-bright);font-weight:600}
-.out .ok{color:var(--green)}
 .out .warn{color:var(--red)}
 .out-lead{color:var(--text-bright)}
-.out-note{color:var(--dim);font-size:.8em;margin-top:8px!important}
+.out-note{color:var(--dim);font-size:.82em;margin-top:8px!important}
 .term-link{
   color:var(--cyan);
   text-decoration:none;
@@ -256,13 +330,76 @@ a:focus-visible,button:focus-visible,input:focus-visible{outline:2px solid var(-
 }
 .run-cmd:hover,.run-cmd:focus-visible{color:var(--text-bright);border-bottom-color:var(--amber)}
 
+/* fastfetch-style welcome banner with Tux + Ubuntu */
+.motd{
+  display:flex;
+  align-items:center;
+  flex-wrap:wrap;
+  gap:10px 20px;
+  margin:2px 0 10px;
+  padding:12px 14px;
+  border:1px solid rgba(139,233,168,.15);
+  border-left:3px solid rgba(233,84,32,.78);
+  border-radius:10px;
+  background:linear-gradient(135deg,rgba(139,233,168,.06),rgba(109,211,255,.025) 60%,rgba(233,84,32,.045));
+}
+.tux-art{
+  margin:0;
+  color:var(--green);
+  font:inherit;
+  font-size:.8rem;
+  line-height:1.2;
+  white-space:pre;
+  text-shadow:0 0 20px rgba(139,233,168,.3);
+}
+.motd-info{flex:1 1 260px;min-width:0}
+.motd-head{display:flex;align-items:center;flex-wrap:wrap;gap:4px 10px;color:var(--text-bright);font-weight:600;margin-bottom:2px}
+.motd-head .user,.motd-head .host{color:var(--green)}
+.motd-head .at{color:var(--dim)}
+.motd-distro{
+  display:inline-flex;
+  align-items:center;
+  gap:5px;
+  padding:1px 8px 1px 6px;
+  border:1px solid rgba(233,84,32,.38);
+  border-radius:999px;
+  background:rgba(233,84,32,.1);
+  color:#ffa27f;
+  font-family:var(--sans);
+  font-size:.66rem;
+  font-weight:600;
+  line-height:1.5;
+  letter-spacing:.02em;
+  white-space:nowrap;
+}
+.ubuntu-logo{flex:none;width:14px;height:14px;color:var(--ubuntu)}
+.motd-rule{color:var(--dim);font-size:.76em;letter-spacing:.02em;margin-bottom:5px;white-space:nowrap;overflow:hidden}
+.motd-rows{display:grid;gap:2px;font-size:.82em;line-height:1.55}
+.motd-row{display:grid;grid-template-columns:8ch minmax(0,1fr);column-gap:1ch}
+.motd-key{color:var(--amber)}
+
 /* key/value blocks in terminal output */
 .kv{display:grid;grid-template-columns:9ch minmax(0,1fr);column-gap:1.5ch;row-gap:3px;margin:7px 0 2px}
 .kv-key{color:var(--amber)}
 
 /* project tree */
 .tree{margin:5px 0 3px}
-.tree-root{color:var(--cyan);margin-bottom:3px}
+.tree-root{color:var(--cyan);margin-bottom:4px;font-weight:500}
+.projects-tree{
+  margin:8px 0 2px;
+  padding:10px 12px 9px;
+  border:1px solid rgba(139,233,168,.16);
+  border-radius:10px;
+  background:rgba(255,255,255,.018);
+  scroll-margin:12px;
+}
+.projects-tree.flash{animation:tree-flash 1.25s ease}
+@keyframes tree-flash{
+  0%{box-shadow:0 0 0 0 rgba(139,233,168,0);background:rgba(255,255,255,.018)}
+  18%{box-shadow:0 0 0 1px rgba(139,233,168,.6),0 0 34px rgba(139,233,168,.16);background:rgba(139,233,168,.085)}
+  100%{box-shadow:0 0 0 1px rgba(139,233,168,0);background:rgba(255,255,255,.018)}
+}
+.projects-tree .tree-row{padding:3px 8px;margin:0 -8px}
 .tree-row{
   display:grid;
   grid-template-columns:max-content max-content minmax(0,1fr) max-content;
@@ -284,12 +421,12 @@ a:focus-visible,button:focus-visible,input:focus-visible{outline:2px solid var(-
 }
 .tree-link:hover,.tree-link:focus-visible{color:var(--text-bright);border-bottom-color:var(--amber)}
 button.tree-link{font:inherit;line-height:inherit;padding:0;background:none;border-top:0;border-left:0;border-right:0;cursor:pointer}
-.tree-desc{color:var(--muted);font-size:.8em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0}
-.tree-year{color:var(--amber);font-size:.76em}
-.tree-count{color:var(--dim);font-size:.76em;margin-top:6px;padding-left:4px}
+.tree-desc{color:var(--muted);font-size:.82em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0}
+.tree-year{color:var(--amber);font-size:.78em}
+.tree-count{color:var(--dim);font-size:.78em;margin-top:7px;padding-left:4px}
 
 /* ls / help / skills / neofetch output */
-.ls-label{font-size:.76em;margin-bottom:4px}
+.ls-label{font-size:.78em;margin-bottom:4px}
 .ls-grid{display:flex;flex-wrap:wrap;gap:2px 18px}
 .run-cmd.dir{color:var(--cyan);border-bottom-color:rgba(109,211,255,.38)}
 .run-cmd.file{color:var(--text);border-bottom-color:rgba(217,226,236,.22)}
@@ -303,7 +440,7 @@ button.tree-link{font:inherit;line-height:inherit;padding:0;background:none;bord
 .skill-out-items b{color:var(--text-bright);font-weight:500}
 .skill-out-items .learn{color:var(--muted)}
 .neo{display:flex;align-items:flex-start;flex-wrap:wrap;gap:16px 24px}
-.neo-art{margin:0;color:var(--green);font:inherit;font-size:.76rem;line-height:1.22;text-shadow:0 0 18px rgba(139,233,168,.25);white-space:pre}
+.neo-art{margin:0;color:var(--green);font:inherit;font-size:.8rem;line-height:1.2;text-shadow:0 0 20px rgba(139,233,168,.28);white-space:pre}
 .neo-info{flex:1;min-width:230px}
 .neo-user{color:var(--text-bright);margin-bottom:2px}
 .neo-user .user,.neo-user .host{color:var(--green);font-weight:600}
@@ -329,7 +466,7 @@ button.tree-link{font:inherit;line-height:inherit;padding:0;background:none;bord
   transition:border-color .16s ease,box-shadow .16s ease;
 }
 .prompt-form:focus-within{border-color:rgba(139,233,168,.55);box-shadow:0 0 0 3px rgba(139,233,168,.09)}
-.prompt-form .prompt{flex:none;font-size:.78rem}
+.prompt-form .prompt{flex:none;font-size:.8rem}
 .prompt-form input{
   flex:1;
   min-width:0;
@@ -339,7 +476,7 @@ button.tree-link{font:inherit;line-height:inherit;padding:0;background:none;bord
   background:transparent;
   color:var(--text-bright);
   font:inherit;
-  font-size:.82rem;
+  font-size:.86rem;
   caret-color:var(--green);
 }
 .prompt-form input::placeholder{color:var(--dim)}
@@ -439,6 +576,7 @@ button.tree-link{font:inherit;line-height:inherit;padding:0;background:none;bord
   letter-spacing:.09em;
   text-transform:uppercase;
 }
+.card-title::after{content:"";flex:1;height:1px;background:linear-gradient(90deg,var(--line-2),transparent);margin-left:4px}
 .card-title .caret{color:var(--green);font-size:.8rem}
 .facts{display:grid;gap:8px;margin:0}
 .facts>div{display:grid;grid-template-columns:66px minmax(0,1fr);column-gap:10px;align-items:baseline}
@@ -516,8 +654,18 @@ button.tree-link{font:inherit;line-height:inherit;padding:0;background:none;bord
   .tree-row{grid-template-columns:max-content max-content 1fr}
   .tree-row.simple{grid-template-columns:max-content max-content}
   .tree-year{justify-self:end}
+  .app-title,.win-controls{display:none}
+  .titlebar{display:flex;align-items:center;gap:10px}
+  .title-left{flex:none}
+  .window-title{flex:1;min-width:0;justify-self:auto;text-align:left;font-size:.66rem;padding:3px 9px}
+  .tux-icon{width:26px;height:26px}
+  .tux-icon svg{width:20px;height:20px}
+  .tux-art{font-size:.7rem}
+  .motd{gap:10px 14px;padding:11px 12px}
 }
 @media (max-width:640px){
+  .nav{overflow:visible;flex-wrap:wrap;gap:2px}
+  .nav a,.nav button{padding:5px 8px;font-size:.74rem}
   .sidebar{display:flex}
   .terminal{padding:15px 14px 13px;font-size:.8rem;min-height:380px;max-height:72vh}
   .term-footer{padding:10px 12px}
@@ -551,7 +699,7 @@ button.tree-link{font:inherit;line-height:inherit;padding:0;background:none;bord
 
 <header class="topbar">
   <a class="brand" href="./" aria-label="hesam@kharazmi home">
-    <span class="mark">➜</span><span class="tilde">~/</span><span class="brand-name">hesamkharazmi</span>
+    <span class="brand-user">hesam</span><span class="brand-at">@</span><span class="brand-host">kharazmi</span><span class="brand-colon">:</span><span class="brand-path">~</span><span class="brand-sigil">$</span>
   </a>
   <nav class="nav" aria-label="Primary navigation">
     <button type="button" data-cmd="cat profile.txt">about</button>
@@ -568,16 +716,55 @@ button.tree-link{font:inherit;line-height:inherit;padding:0;background:none;bord
   <!-- ============ terminal window ============ -->
   <section class="window" aria-label="Interactive terminal">
     <div class="titlebar">
-      <div class="dots" aria-hidden="true"><i></i><i></i><i></i></div>
-      <div class="window-title">hesam@kharazmi: ~/portfolio — bash</div>
-      <div class="window-meta">80×24</div>
+      <div class="title-left">
+        <span class="tux-icon" aria-hidden="true">
+          <svg viewBox="0 0 64 64">
+            <ellipse cx="21" cy="54" rx="9" ry="4.5" fill="#ffc66d"/>
+            <ellipse cx="43" cy="54" rx="9" ry="4.5" fill="#ffc66d"/>
+            <path d="M32 8c-9 0-14 7-14 16 0 4 .8 7.4 2.2 10.4-3.4 2.8-6.2 7.2-6.2 12.6C14 55 21.5 59 32 59s18-4 18-12c0-5.4-2.8-9.8-6.2-12.6C45.2 31.4 46 28 46 24c0-9-5-16-14-16z" fill="#182432" stroke="#8be9a8" stroke-width="2.4"/>
+            <path d="M32 28c-6 0-10.5 4-11 10-.4 5 1.2 9.4 4 12.6 1.8 2.2 4.2 3.4 7 3.4s5.2-1.2 7-3.4c2.8-3.2 4.4-7.6 4-12.6-.5-6-5-10-11-10z" fill="#eef7ff"/>
+            <ellipse cx="26.5" cy="21" rx="3.1" ry="3.8" fill="#fff"/>
+            <ellipse cx="37.5" cy="21" rx="3.1" ry="3.8" fill="#fff"/>
+            <circle cx="27" cy="21.8" r="1.4" fill="#0a0f15"/>
+            <circle cx="37" cy="21.8" r="1.4" fill="#0a0f15"/>
+            <path d="M27.2 26.4h9.6c1.3 0 2.2 1 1.8 2.2l-2.4 5.8c-1 2.3-4.2 2.3-5.2 0l-2.4-5.8c-.4-1.2.5-2.2 1.8-2.2z" fill="#ffc66d"/>
+          </svg>
+        </span>
+        <span class="app-title">bash</span>
+        <span class="tty-badge">TTY1</span>
+      </div>
+      <div class="window-title"><span class="tab-dot" aria-hidden="true"></span>hesam@kharazmi: ~/portfolio — bash</div>
+      <div class="win-controls" aria-hidden="true"><span>–</span><span>□</span><span>×</span></div>
     </div>
 
     <div class="terminal" id="terminal" role="log" aria-live="polite" aria-label="Terminal output">
-      <div class="term-block boot">
-        <div class="term-line dim">Last login: Sat Dec 27 2026 on pts/1</div>
+      <div class="term-block boot" id="boot-kernel">
+        <div class="term-line dim">Linux kharazmi 6.8.0-generic #1 SMP PREEMPT_DYNAMIC x86_64 GNU/Linux</div>
       </div>
-      <div class="term-block boot">
+      <div class="term-block boot" id="boot-motd">
+        <div class="motd">
+          <pre class="tux-art" aria-hidden="true">    .--.
+   |o_o |
+   |:_/ |
+  //   \ \
+ (|     | )
+/'\_   _/`\
+\___)=(___/</pre>
+          <div class="motd-info">
+            <div class="motd-head">
+              <span><span class="user">hesam</span><span class="at">@</span><span class="host">kharazmi</span> <span class="dim">— GNU/Linux portfolio shell</span></span>
+              <span class="motd-distro"><svg class="ubuntu-logo" viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M17.61.455a3.41 3.41 0 0 0-3.41 3.41 3.41 3.41 0 0 0 3.41 3.41 3.41 3.41 0 0 0 3.41-3.41 3.41 3.41 0 0 0-3.41-3.41zM12.92.8C8.923.777 5.137 2.941 3.148 6.451a4.5 4.5 0 0 1 .26-.007 4.92 4.92 0 0 1 2.585.737A8.316 8.316 0 0 1 12.688 3.6 4.944 4.944 0 0 1 13.723.834 11.008 11.008 0 0 0 12.92.8zm9.226 4.994a4.915 4.915 0 0 1-1.918 2.246 8.36 8.36 0 0 1-.273 8.303 4.89 4.89 0 0 1 1.632 2.54 11.156 11.156 0 0 0 .559-13.089zM3.41 7.932A3.41 3.41 0 0 0 0 11.342a3.41 3.41 0 0 0 3.41 3.409 3.41 3.41 0 0 0 3.41-3.41 3.41 3.41 0 0 0-3.41-3.41zm2.027 7.866a4.908 4.908 0 0 1-2.915.358 11.1 11.1 0 0 0 7.991 6.698 11.234 11.234 0 0 0 2.422.249 4.879 4.879 0 0 1-.999-2.85 8.484 8.484 0 0 1-.836-.136 8.304 8.304 0 0 1-5.663-4.32zm11.405.928a3.41 3.41 0 0 0-3.41 3.41 3.41 3.41 0 0 0 3.41 3.41 3.41 3.41 0 0 0 3.41-3.41 3.41 3.41 0 0 0-3.41-3.41z"/></svg>Ubuntu 24.04 LTS</span>
+            </div>
+            <div class="motd-rule">──────────────────────────────────────────</div>
+            <div class="motd-rows">
+              <div class="motd-row"><span class="motd-key">kernel</span><span>6.8.0-generic · x86_64</span></div>
+              <div class="motd-row"><span class="motd-key">shell</span><span>bash 5.2 · tty1 · IBM Plex Mono</span></div>
+              <div class="motd-row"><span class="motd-key">status</span><span class="ok">open to graduate study</span></div>
+            </div>
+          </div>
+        </div>
+      </div>
+      <div class="term-block boot" id="boot-profile">
         <div class="term-line cmdline">
           <span class="prompt"><span class="user">hesam</span><span class="at">@</span><span class="host">kharazmi</span><span class="colon">:</span><span class="path">~</span><span class="sigil">$</span></span>
           <span class="cmd-text">cat profile.txt</span>
@@ -592,13 +779,13 @@ button.tree-link{font:inherit;line-height:inherit;padding:0;background:none;bord
           </div>
         </div>
       </div>
-      <div class="term-block boot">
+      <div class="term-block boot" id="boot-projects">
         <div class="term-line cmdline">
           <span class="prompt"><span class="user">hesam</span><span class="at">@</span><span class="host">kharazmi</span><span class="colon">:</span><span class="path">~</span><span class="sigil">$</span></span>
           <span class="cmd-text">tree ~/projects/</span>
         </div>
         <div class="out">
-          <div class="tree">
+          <div class="tree projects-tree" id="project-tree">
             <div class="tree-root">/home/hesam/projects/</div>
             <div class="tree-row"><span class="tree-branch">├── </span><a class="tree-link" href="https://hesamkharazmi.ir/projects/algomaze/" target="_blank" rel="noopener">algomaze/</a><span class="tree-desc">visualising &amp; benchmarking maze search and sorting</span><span class="tree-year">2026</span></div>
             <div class="tree-row"><span class="tree-branch">├── </span><a class="tree-link" href="https://hesamkharazmi.ir/projects/digikala-thesis/" target="_blank" rel="noopener">digikala-thesis/</a><span class="tree-desc">948k products, 6.2M reviews — reviews &amp; counterfeits</span><span class="tree-year">2026</span></div>
@@ -609,7 +796,7 @@ button.tree-link{font:inherit;line-height:inherit;padding:0;background:none;bord
           </div>
         </div>
       </div>
-      <div class="term-block boot">
+      <div class="term-block boot" id="boot-hint-block">
         <div class="term-line dim" id="boot-hint"># type <button type="button" class="run-cmd" data-cmd="help">help</button> to explore — or click a command below.</div>
       </div>
     </div>
@@ -717,11 +904,18 @@ button.tree-link{font:inherit;line-height:inherit;padding:0;background:none;bord
 
   const SITE = 'https://hesamkharazmi.ir';
   const CLEAR = '__CLEAR__';
+  const PROJECT_TREE = '__PROJECT_TREE__';
   const terminal = document.getElementById('terminal');
   const form = document.getElementById('prompt-form');
   const input = document.getElementById('cmd');
   const inputPath = document.getElementById('input-path');
   const bootHint = document.getElementById('boot-hint');
+  const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  let booting = false;
+  if (!reduceMotion) {
+    document.documentElement.classList.add('boot-anim');
+    booting = true;
+  }
 
   let cwd = '~';
   let prevDir = '~';
@@ -891,7 +1085,7 @@ button.tree-link{font:inherit;line-height:inherit;padding:0;background:none;bord
         '<span class="tree-year">' + esc(p.year) + '</span>' +
       '</div>';
     }).join('');
-    return '<div class="tree"><div class="tree-root">/home/hesam/projects/</div>' + rows +
+    return '<div class="tree projects-tree" id="project-tree"><div class="tree-root">/home/hesam/projects/</div>' + rows +
       '<div class="tree-count">' + PROJECTS.length + ' directories · click a project to open it</div></div>';
   };
 
@@ -1075,12 +1269,40 @@ button.tree-link{font:inherit;line-height:inherit;padding:0;background:none;bord
 
   function cmdTree(args) {
     const targets = args.filter(a => !a.startsWith('-'));
-    if (!targets.length) return treeProjectsHtml();
+    if (!targets.length) {
+      if (cwd === '~' || cwd === '~/projects') return PROJECT_TREE;
+      return cmdTree(['.']);
+    }
     const dir = resolveDir(targets[0]);
     if (!dir) return '<p class="warn">tree: ' + esc(targets[0]) + ': No such file or directory</p>';
-    if (dir === '~/projects') return treeProjectsHtml();
+    if (dir === '~/projects') return PROJECT_TREE;
     if (dir === '~/posts') return postsHtml();
     return genericTree(dir);
+  }
+
+  function flashTree(el) {
+    if (!el) return;
+    el.classList.remove('flash');
+    void el.offsetWidth;
+    el.classList.add('flash');
+    const top = el.getBoundingClientRect().top - terminal.getBoundingClientRect().top + terminal.scrollTop - 12;
+    const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    terminal.scrollTo({ top: Math.max(0, top), behavior: reduce ? 'auto' : 'smooth' });
+  }
+
+  function revealProjectTree() {
+    let el = terminal.querySelector('.projects-tree');
+    if (!el) {
+      const block = document.createElement('div');
+      block.className = 'term-block new';
+      block.innerHTML = '<div class="term-line cmdline">' + promptHtml('~') +
+        ' <span class="cmd-text">tree ~/projects/</span></div>' +
+        '<div class="out">' + treeProjectsHtml() + '</div>';
+      terminal.appendChild(block);
+      el = block.querySelector('.projects-tree');
+    }
+    flashTree(el);
+    return el;
   }
 
   const nav = url => { setTimeout(() => { window.location.href = url; }, 380); };
@@ -1125,7 +1347,7 @@ button.tree-link{font:inherit;line-height:inherit;padding:0;background:none;bord
       case 'cd': return cmdCd(args);
       case 'pwd': return '<p>/home/hesam' + (cwd === '~' ? '' : cwd.slice(1)) + '</p>';
       case 'tree': return cmdTree(args);
-      case 'projects': return treeProjectsHtml();
+      case 'projects': return PROJECT_TREE;
       case 'posts': case 'blog': return postsHtml();
       case 'skills': return skillsHtml();
       case 'contact': case 'email': case 'social': case 'links': return contactHtml();
@@ -1145,10 +1367,90 @@ button.tree-link{font:inherit;line-height:inherit;padding:0;background:none;bord
     }
   }
 
+  /* ---------- intro boot animation ---------- */
+  function finishBoot() {
+    if (!booting) return;
+    booting = false;
+    terminal.querySelectorAll('.boot').forEach(el => {
+      el.classList.add('revealed');
+      const out = el.querySelector('.out');
+      if (out) out.classList.add('out-reveal');
+    });
+    terminal.querySelectorAll('.boot .cmd-text').forEach(el => {
+      if (typeof el.dataset.full === 'string') el.textContent = el.dataset.full;
+      el.classList.remove('typing');
+    });
+    document.documentElement.classList.remove('boot-anim');
+  }
+
+  async function playBoot() {
+    const kernel = document.getElementById('boot-kernel');
+    const motd = document.getElementById('boot-motd');
+    const profile = document.getElementById('boot-profile');
+    const projects = document.getElementById('boot-projects');
+    const hint = document.getElementById('boot-hint-block');
+    const profileCmd = profile ? profile.querySelector('.cmd-text') : null;
+    const projectsCmd = projects ? projects.querySelector('.cmd-text') : null;
+
+    [profileCmd, projectsCmd].forEach(el => {
+      if (!el) return;
+      el.dataset.full = el.textContent;
+      el.textContent = '';
+    });
+
+    const sleep = ms => new Promise(resolve => setTimeout(resolve, ms));
+    const alive = () => booting;
+    const reveal = el => { if (el) el.classList.add('revealed'); };
+
+    async function typeText(el, text, speed) {
+      if (!el) return;
+      el.classList.add('typing');
+      for (const ch of text) {
+        if (!alive()) return;
+        el.textContent += ch;
+        await sleep(speed);
+      }
+      el.classList.remove('typing');
+    }
+
+    try {
+      reveal(kernel);
+      await sleep(160);
+      if (!alive()) return;
+      reveal(motd);
+      await sleep(340);
+      if (!alive()) return;
+      reveal(profile);
+      await typeText(profileCmd, profileCmd ? profileCmd.dataset.full : '', 34);
+      if (!alive()) return;
+      await sleep(110);
+      if (!alive()) return;
+      const profileOut = profile.querySelector('.out');
+      if (profileOut) profileOut.classList.add('out-reveal');
+      await sleep(430);
+      if (!alive()) return;
+      reveal(projects);
+      await typeText(projectsCmd, projectsCmd ? projectsCmd.dataset.full : '', 28);
+      if (!alive()) return;
+      await sleep(100);
+      if (!alive()) return;
+      const projectsOut = projects.querySelector('.out');
+      if (projectsOut) projectsOut.classList.add('out-reveal');
+      await sleep(360);
+      if (!alive()) return;
+      reveal(hint);
+      booting = false;
+      document.documentElement.classList.remove('boot-anim');
+    } catch (err) {
+      finishBoot();
+    }
+  }
+
   /* ---------- runner ---------- */
   function run(raw) {
     const line = String(raw || '').trim();
     if (!line) return;
+    finishBoot();
 
     if (bootHint && bootHint.parentNode) bootHint.parentNode.remove();
 
@@ -1169,6 +1471,27 @@ button.tree-link{font:inherit;line-height:inherit;padding:0;background:none;bord
     if (output === CLEAR) {
       terminal.innerHTML = '';
       input.value = '';
+      return;
+    }
+    if (output === PROJECT_TREE) {
+      const existing = terminal.querySelector('.projects-tree');
+      if (existing) {
+        const note = document.createElement('div');
+        note.className = 'out';
+        note.innerHTML = '<p class="dim">↳ project tree is already open above — highlighting it for you.</p>';
+        block.appendChild(note);
+        terminal.appendChild(block);
+        input.value = '';
+        flashTree(existing);
+        return;
+      }
+      const out = document.createElement('div');
+      out.className = 'out';
+      out.innerHTML = treeProjectsHtml();
+      block.appendChild(out);
+      terminal.appendChild(block);
+      input.value = '';
+      flashTree(out.querySelector('.projects-tree'));
       return;
     }
     if (output) {
@@ -1243,10 +1566,12 @@ button.tree-link{font:inherit;line-height:inherit;padding:0;background:none;bord
   /* ---------- events ---------- */
   form.addEventListener('submit', e => {
     e.preventDefault();
+    finishBoot();
     run(input.value);
   });
 
   input.addEventListener('keydown', e => {
+    finishBoot();
     if (e.key === 'ArrowUp') {
       e.preventDefault();
       if (history.length === 0) return;
@@ -1269,17 +1594,28 @@ button.tree-link{font:inherit;line-height:inherit;padding:0;background:none;bord
     }
   });
 
+  document.addEventListener('pointerdown', finishBoot, true);
+  input.addEventListener('input', finishBoot);
+
   document.addEventListener('click', e => {
     const btn = e.target.closest('[data-cmd]');
     if (!btn) return;
     e.preventDefault();
+    finishBoot();
+    const cmd = btn.getAttribute('data-cmd');
     const fromNav = !!btn.closest('.nav');
-    run(btn.getAttribute('data-cmd'));
-    if (fromNav) window.scrollTo(0, 0);
+    if (fromNav && (cmd === 'tree ~/projects' || cmd === 'tree ~/projects/' || cmd === 'projects')) {
+      revealProjectTree();
+      window.scrollTo(0, 0);
+    } else {
+      run(cmd);
+      if (fromNav) window.scrollTo(0, 0);
+    }
     if (window.matchMedia('(hover: hover)').matches) input.focus({ preventScroll: true });
   });
 
   updatePromptPath();
+  if (booting) playBoot();
 })();
 </script>
 </body>
