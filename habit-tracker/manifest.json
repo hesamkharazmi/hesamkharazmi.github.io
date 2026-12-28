@@ -2,15 +2,23 @@
   "name": "Habit Tracker",
   "short_name": "Habits",
   "description": "Offline-first habit tracker with nested habits, routine, spaced review, rewards, goals and statistics.",
-  "id": "./",
+  "id": "/habit-tracker/",
   "start_url": "./",
   "scope": "./",
   "display": "standalone",
-  "display_override": ["window-controls-overlay", "standalone", "minimal-ui"],
+  "display_override": [
+    "window-controls-overlay",
+    "standalone",
+    "minimal-ui"
+  ],
   "orientation": "any",
   "background_color": "#0F0F12",
   "theme_color": "#0F0F12",
-  "categories": ["productivity", "lifestyle", "health"],
+  "categories": [
+    "productivity",
+    "lifestyle",
+    "health"
+  ],
   "prefer_related_applications": false,
   "icons": [
     {

@@ -1,6 +1,6 @@
 // Offline-first service worker for Habit Tracker.
 // Flutter's loader registers this script and activates new versions.
-const BUILD_ID = '42439ddb40dd92ff';
+const BUILD_ID = 'c1756eddb3888389';
 const CACHE = `habit-tracker-${BUILD_ID}`;
 const PRECACHE = [
   "./",
