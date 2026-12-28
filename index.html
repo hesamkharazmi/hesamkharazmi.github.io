@@ -327,8 +327,6 @@ a:focus-visible,button:focus-visible,input:focus-visible{outline:2px solid var(-
 .motd-head{display:flex;align-items:center;flex-wrap:wrap;gap:6px 14px;color:var(--text-bright);font-weight:600;margin-bottom:5px}
 .motd-head .user,.motd-head .host{color:var(--green)}
 .motd-head .at{color:var(--dim)}
-.motd-os{display:inline-flex;align-items:center;gap:5px;color:var(--text);font-family:var(--sans);font-size:.72rem;font-weight:600;letter-spacing:.01em;white-space:nowrap}
-.ubuntu-mark{color:var(--orange);font-family:var(--mono);font-weight:600;letter-spacing:-.02em}
 .motd-rule{color:var(--line-2);font-size:.78em;letter-spacing:.02em;margin-bottom:7px;white-space:nowrap;overflow:hidden}
 .motd-rows{display:grid;gap:4px;font-size:.84em;line-height:1.6}
 .motd-row{display:grid;grid-template-columns:8ch minmax(0,1fr);column-gap:1.5ch}
@@ -685,7 +683,6 @@ button.tree-link{font:inherit;line-height:inherit;padding:0;background:none;bord
         <div class="motd">
           <div class="motd-head">
             <span><span class="user">hesam</span><span class="at">@</span><span class="host">kharazmi</span> <span class="dim">— GNU/Linux portfolio shell</span></span>
-            <span class="motd-os"><span class="ubuntu-mark" aria-hidden="true">(o)</span>Ubuntu 24.04 LTS</span>
           </div>
           <div class="motd-rule">──────────────────────────────────────────</div>
           <div class="motd-rows">
@@ -1080,7 +1077,6 @@ button.tree-link{font:inherit;line-height:inherit;padding:0;background:none;bord
   const neofetchHtml = () => {
     const rows = [
       ['OS', 'University of Science and Culture'],
-      ['Distro', 'Ubuntu 24.04 LTS'],
       ['Degree', 'B.Sc. Computer Engineering · 2026'],
       ['Rank', '2nd / 52 · GPA 19.27 / 20'],
       ['Focus', 'Operating systems & systems software'],
