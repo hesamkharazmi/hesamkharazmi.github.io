@@ -315,8 +315,12 @@ a:focus-visible,button:focus-visible,input:focus-visible{outline:2px solid var(-
 }
 .run-cmd:hover,.run-cmd:focus-visible{color:var(--text-bright);border-bottom-color:var(--orange)}
 
-/* clean login banner */
+/* clean login banner with ASCII emblem */
 .motd{
+  display:flex;
+  align-items:center;
+  flex-wrap:wrap;
+  gap:10px 20px;
   margin:2px 0 12px;
   padding:14px 16px 14px 18px;
   border:1px solid rgba(255,255,255,.055);
@@ -324,6 +328,18 @@ a:focus-visible,button:focus-visible,input:focus-visible{outline:2px solid var(-
   border-radius:10px;
   background:rgba(255,255,255,.018);
 }
+.motd-art{
+  flex:none;
+  margin:0;
+  color:var(--orange);
+  font-family:var(--mono);
+  font-size:.66rem;
+  line-height:1.08;
+  white-space:pre;
+  user-select:none;
+}
+.motd-art .art-inner,.neo-art .art-inner{color:#ffffff}
+.motd-info{flex:1 1 260px;min-width:0}
 .motd-head{display:flex;align-items:center;flex-wrap:wrap;gap:6px 14px;color:var(--text-bright);font-weight:600;margin-bottom:5px}
 .motd-head .user,.motd-head .host{color:var(--green)}
 .motd-head .at{color:var(--dim)}
@@ -393,8 +409,18 @@ button.tree-link{font:inherit;line-height:inherit;padding:0;background:none;bord
 .skill-out-items{color:var(--text)}
 .skill-out-items b{color:var(--text-bright);font-weight:600}
 .skill-out-items .learn{color:var(--muted)}
-.neo{display:block}
-.neo-info{max-width:640px}
+.neo{display:flex;align-items:center;flex-wrap:wrap;gap:10px 22px}
+.neo-art{
+  flex:none;
+  margin:0;
+  color:var(--orange);
+  font-family:var(--mono);
+  font-size:.68rem;
+  line-height:1.08;
+  white-space:pre;
+  user-select:none;
+}
+.neo-info{flex:1 1 280px;min-width:0;max-width:640px}
 .neo-user{color:var(--text-bright);margin-bottom:3px;font-weight:600}
 .neo-user .user,.neo-user .host{color:var(--green);font-weight:600}
 .neo-user .at{color:var(--dim)}
@@ -617,8 +643,11 @@ button.tree-link{font:inherit;line-height:inherit;padding:0;background:none;bord
   .nav a,.nav button{padding:5px 8px;font-size:.74rem}
   .sidebar{display:flex}
   .terminal{padding:16px 15px 14px;font-size:.84rem;line-height:1.7;min-height:380px;max-height:72vh}
-  .motd{padding:12px 13px;margin-bottom:11px}
+  .motd{flex-direction:column;align-items:flex-start;gap:12px;padding:12px 13px;margin-bottom:11px}
+  .motd-art{font-size:.56rem;line-height:1.06}
+  .motd-info{flex:none;width:100%}
   .motd-rows{font-size:.8em}
+  .neo-art{font-size:.56rem;line-height:1.06}
   .term-footer{padding:10px 12px}
   .prompt-form{padding:7px 8px 7px 10px}
   .prompt-form .prompt{font-size:.7rem}
@@ -681,14 +710,36 @@ button.tree-link{font:inherit;line-height:inherit;padding:0;background:none;bord
       </div>
       <div class="term-block boot" id="boot-motd">
         <div class="motd">
-          <div class="motd-head">
-            <span><span class="user">hesam</span><span class="at">@</span><span class="host">kharazmi</span> <span class="dim">— GNU/Linux portfolio shell</span></span>
-          </div>
-          <div class="motd-rule">──────────────────────────────────────────</div>
-          <div class="motd-rows">
-            <div class="motd-row"><span class="motd-key">kernel</span><span>6.8.0-generic · x86_64</span></div>
-            <div class="motd-row"><span class="motd-key">shell</span><span>bash 5.2 · tty1 · IBM Plex Mono</span></div>
-            <div class="motd-row"><span class="motd-key">status</span><span class="ok">open to graduate study</span></div>
+          <pre class="motd-art" aria-hidden="true">            .-/+oossssoo+/-.
+        `:+ssssssssssssssssss+:`
+      -+ssssssssssssssssssyyssss+-
+    .ossssssssssssssssss<span class="art-inner">dMMMNy</span>sssso.
+   /sssssssssss<span class="art-inner">hdmmNNmmyNMMMMh</span>ssssss/
+  +sssssssss<span class="art-inner">hmydMMMMMMMNddddy</span>ssssssss+
+ /ssssssss<span class="art-inner">hNMMMyhhyyyyhmNMMMNh</span>ssssssss/
+.ssssssss<span class="art-inner">dMMMNh</span>ssssssssss<span class="art-inner">hNMMMd</span>ssssssss.
++ssss<span class="art-inner">hhhyNMMNy</span>ssssssssssss<span class="art-inner">yNMMMy</span>sssssss+
+oss<span class="art-inner">yNMMMNyMMh</span>ssssssssssssssss<span class="art-inner">hmmmh</span>ssssssso
+oss<span class="art-inner">yNMMMNyMMh</span>ssssssssssssssss<span class="art-inner">hmmmh</span>ssssssso
++ssss<span class="art-inner">hhhyNMMNy</span>ssssssssssss<span class="art-inner">yNMMMy</span>sssssss+
+.ssssssss<span class="art-inner">dMMMNh</span>ssssssssss<span class="art-inner">hNMMMd</span>ssssssss.
+ /ssssssss<span class="art-inner">hNMMMyhhyyyyhdNMMMNh</span>ssssssss/
+  +sssssssss<span class="art-inner">dmydMMMMMMMMddddy</span>ssssssss+
+   /sssssssssss<span class="art-inner">hdmNNNNmyNMMMMh</span>ssssss/
+    .ossssssssssssssssss<span class="art-inner">dMMMNy</span>sssso.
+      -+sssssssssssssssssyyyssss+-
+        `:+ssssssssssssssssss+:`
+            .-/+oossssoo+/-.</pre>
+          <div class="motd-info">
+            <div class="motd-head">
+              <span><span class="user">hesam</span><span class="at">@</span><span class="host">kharazmi</span> <span class="dim">— GNU/Linux portfolio shell</span></span>
+            </div>
+            <div class="motd-rule">──────────────────────────────────────────</div>
+            <div class="motd-rows">
+              <div class="motd-row"><span class="motd-key">kernel</span><span>6.8.0-generic · x86_64</span></div>
+              <div class="motd-row"><span class="motd-key">shell</span><span>bash 5.2 · tty1 · IBM Plex Mono</span></div>
+              <div class="motd-row"><span class="motd-key">status</span><span class="ok">open to graduate study</span></div>
+            </div>
           </div>
         </div>
       </div>
@@ -1074,6 +1125,33 @@ button.tree-link{font:inherit;line-height:inherit;padding:0;background:none;bord
     return '<p class="dim">(' + esc(key) + ' is empty)</p>';
   }
 
+  const UBUNTU_ART = [
+    '            .-/+oossssoo+/-.',
+    '        `:+ssssssssssssssssss+:`',
+    '      -+ssssssssssssssssssyyssss+-',
+    '    .ossssssssssssssssssdMMMNysssso.',
+    '   /ssssssssssshdmmNNmmyNMMMMhssssss/',
+    '  +ssssssssshmydMMMMMMMNddddyssssssss+',
+    ' /sssssssshNMMMyhhyyyyhmNMMMNhssssssss/',
+    '.ssssssssdMMMNhsssssssssshNMMMdssssssss.',
+    '+sssshhhyNMMNyssssssssssssyNMMMysssssss+',
+    'ossyNMMMNyMMhsssssssssssssssshmmmhssssssso',
+    'ossyNMMMNyMMhsssssssssssssssshmmmhssssssso',
+    '+sssshhhyNMMNyssssssssssssyNMMMysssssss+',
+    '.ssssssssdMMMNhsssssssssshNMMMdssssssss.',
+    ' /sssssssshNMMMyhhyyyyhdNMMMNhssssssss/',
+    '  +sssssssssdmydMMMMMMMMddddyssssssss+',
+    '   /ssssssssssshdmNNNNmyNMMMMhssssss/',
+    '    .ossssssssssssssssssdMMMNysssso.',
+    '      -+sssssssssssssssssyyyssss+-',
+    '        `:+ssssssssssssssssss+:`',
+    '            .-/+oossssoo+/-.'
+  ].join('\n');
+  const UBUNTU_ART_HTML = UBUNTU_ART.split('\n').map((line, i) => {
+    if (i < 3 || i > 16) return line;
+    return line.replace(/[dMNmyh]+/g, '<span class="art-inner">$&</span>');
+  }).join('\n');
+
   const neofetchHtml = () => {
     const rows = [
       ['OS', 'University of Science and Culture'],
@@ -1085,6 +1163,7 @@ button.tree-link{font:inherit;line-height:inherit;padding:0;background:none;bord
       ['Status', 'open to graduate study']
     ].map(([k, v]) => '<div class="neo-row"><span class="neo-key">' + esc(k) + '</span><span>' + esc(v) + '</span></div>').join('');
     return '<div class="neo">' +
+      '<pre class="neo-art" aria-hidden="true">' + UBUNTU_ART_HTML + '</pre>' +
       '<div class="neo-info"><div class="neo-user"><span class="user">hesam</span><span class="at">@</span><span class="host">kharazmi</span></div>' +
       '<div class="neo-rule">--------------------</div>' + rows + '</div>' +
     '</div>';
