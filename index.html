@@ -985,8 +985,9 @@ oss<span class="art-inner">yNMMMNyMMh</span>ssssssssssssssss<span class="art-inn
             <div class="tree-row"><span class="tree-branch">├── </span><a class="tree-link" href="https://hesamkharazmi.ir/projects/digikala-thesis/" target="_blank" rel="noopener">digikala-thesis/</a><span class="tree-desc">948k products, 6.2M reviews — reviews &amp; counterfeits</span><span class="tree-year">2026</span></div>
             <div class="tree-row"><span class="tree-branch">├── </span><a class="tree-link" href="https://hesamkharazmi.ir/projects/qexchange/" target="_blank" rel="noopener">qexchange/</a><span class="tree-desc">crypto exchange backend in Go — spot, futures, wallets</span><span class="tree-year">2023</span></div>
             <div class="tree-row"><span class="tree-branch">├── </span><a class="tree-link" href="https://hesamkharazmi.ir/projects/basalam-analysis/" target="_blank" rel="noopener">basalam-analysis/</a><span class="tree-desc">customer dataset analysis — EDA, NLP, vendor scoring</span><span class="tree-year">2025</span></div>
-            <div class="tree-row"><span class="tree-branch">└── </span><a class="tree-link" href="habit-tracker/">habit-tracker/</a><span class="tree-desc">offline-first habit tracker — streaks, heatmaps, rewards</span><span class="tree-year">2026</span></div>
-            <div class="tree-count">5 directories · click a project to open it</div>
+            <div class="tree-row"><span class="tree-branch">├── </span><a class="tree-link" href="habit-tracker/">habit-tracker/</a><span class="tree-desc">offline-first habit tracker — streaks, heatmaps, rewards</span><span class="tree-year">2026</span></div>
+            <div class="tree-row"><span class="tree-branch">└── </span><a class="tree-link" href="mini-dino-runner/">mini-dino-runner/</a><span class="tree-desc">cozy code-drawn endless runner — Godot &amp; WebAssembly</span><span class="tree-year">2026</span></div>
+            <div class="tree-count">6 directories · click a project to open it</div>
           </div>
         </div>
       </div>
@@ -1190,6 +1191,16 @@ oss<span class="art-inner">yNMMMNyMMh</span>ssssssssssssssss<span class="art-inn
       desc: 'A single-file React habit tracker with daily check-ins, streaks, heatmaps, spaced review and rewards. Everything stays local in the browser via IndexedDB — open it and start tracking.',
       link: 'habit-tracker/',
       external: false
+    },
+    {
+      slug: 'mini-dino-runner',
+      title: 'Mini Dino Runner — A Cozy Code-Drawn Endless Runner',
+      short: 'cozy code-drawn endless runner — Godot & WebAssembly',
+      year: '2026',
+      stack: 'godot 4.8 · gdscript · webassembly',
+      desc: 'A cozy, fully procedural endless runner built with Godot 4.8 and GDScript. Every sprite, landscape layer, particle, and sound effect is generated at runtime, and the run speeds up through day, night, birds, and stars — playable right in the browser.',
+      link: 'mini-dino-runner/',
+      external: false
     }
   ];
 
@@ -1337,7 +1348,7 @@ oss<span class="art-inner">yNMMMNyMMh</span>ssssssssssssssss<span class="art-inn
 
   const projectReadmeHtml = p => {
     const label = p.external ? 'write-up' : 'web app';
-    const cta = p.external ? 'open the full write-up →' : 'open habit-tracker →';
+    const cta = p.external ? 'open the full write-up →' : 'open ' + p.slug + ' →';
     return '<p class="out-lead">' + esc(p.title) + '</p>' +
       '<p>' + esc(p.desc) + '</p>' +
       '<div class="kv">' +
