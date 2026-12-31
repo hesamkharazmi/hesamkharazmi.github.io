@@ -74,15 +74,23 @@ const Shapes = {
   },
 
   oval(ctx, center, size, color) {
-    const pts = [];
-    for (let i = 0; i < 40; i++) {
-      const a = TAU * i / 40;
-      pts.push({ x: center.x + Math.cos(a) * size.x, y: center.y + Math.sin(a) * size.y });
-    }
-    this.blob(ctx, pts, color);
+    if (size.x <= 0 || size.y <= 0) return;
+    ctx.beginPath();
+    ctx.ellipse(center.x, center.y, size.x, size.y, 0, 0, TAU);
+    ctx.fillStyle = css(color);
+    ctx.fill();
+    if (color.a < 0.3) return;
+    ctx.strokeStyle = css(color);
+    ctx.lineWidth = 1.5;
+    ctx.lineJoin = 'round';
+    ctx.lineCap = 'round';
+    ctx.stroke();
   },
 
   pill(ctx, from, to, radius, color) {
+    // A round-capped stroke already includes the circles at both ends, so the
+    // two extra dots are only needed to match the double-painted look of a
+    // translucent pill.
     ctx.strokeStyle = css(color);
     ctx.lineWidth = radius * 2;
     ctx.lineCap = 'round';
@@ -90,8 +98,10 @@ const Shapes = {
     ctx.moveTo(from.x, from.y);
     ctx.lineTo(to.x, to.y);
     ctx.stroke();
-    this.dot(ctx, from, radius, color);
-    this.dot(ctx, to, radius, color);
+    if (color.a < 1) {
+      this.dot(ctx, from, radius, color);
+      this.dot(ctx, to, radius, color);
+    }
   },
 
   blob(ctx, points, color) {
@@ -156,14 +166,17 @@ const Shapes = {
   },
 
   tiltedOval(ctx, center, size, tilt, color) {
-    const pts = [];
-    const ct = Math.cos(tilt), st = Math.sin(tilt);
-    for (let i = 0; i < 32; i++) {
-      const a = TAU * i / 32;
-      const x = Math.cos(a) * size.x, y = Math.sin(a) * size.y;
-      pts.push({ x: center.x + x * ct - y * st, y: center.y + x * st + y * ct });
-    }
-    this.blob(ctx, pts, color);
+    if (size.x <= 0 || size.y <= 0) return;
+    ctx.beginPath();
+    ctx.ellipse(center.x, center.y, size.x, size.y, tilt, 0, TAU);
+    ctx.fillStyle = css(color);
+    ctx.fill();
+    if (color.a < 0.3) return;
+    ctx.strokeStyle = css(color);
+    ctx.lineWidth = 1.5;
+    ctx.lineJoin = 'round';
+    ctx.lineCap = 'round';
+    ctx.stroke();
   },
 };
 
@@ -608,10 +621,22 @@ class Dino {
    Scrolling layers are pre-painted into small repeating tiles.
    ========================================================================== */
 
+// Total pixels allowed across all scrolling background tiles (about 40 MB of
+// canvas memory). It is also used to cap the main canvas density so the tiles
+// can always be blitted 1:1 instead of being resampled every frame.
+const TILE_PIXEL_BUDGET = 10000000;
+
 class World {
   constructor() {
     this.view = { x: 1152, y: 648 };
     this.groundY = 520;
+    this.pixelW = 1152;
+    this.pixelH = 648;
+    this.sx = 1;
+    this.sy = 1;
+    this.tileScale = 1;
+    this.skyCanvas = null;
+    this.skyNight = -1;
     this.travel = 0;
     this.time = 0;
     this.night = 0;
@@ -657,45 +682,105 @@ class World {
     return items;
   }
 
-  setView(viewW, viewH, groundY, lowMemory = false) {
+  setView(viewW, viewH, groundY, pixelW = viewW, pixelH = viewH) {
     this.view = { x: viewW, y: viewH };
     this.groundY = groundY;
+    this.pixelW = pixelW;
+    this.pixelH = pixelH;
+    this.sx = pixelW / viewW;
+    this.sy = pixelH / viewH;
     this.tall = viewW < viewH;
-    this.buildLayers(lowMemory);
+    this.buildLayers();
   }
 
-  buildLayers(lowMemory = false) {
-    const specs = [
-      { parallax: 0.05, repeat: 2000, paint: this.paintFarHills },
-      { parallax: 0.12, repeat: 1800, paint: this.paintMiddleHills },
-      { parallax: 0.28, repeat: 2200, paint: this.paintNearHills },
-      { parallax: 1.0, repeat: 2400, paint: this.paintRoad },
-      { parallax: 1.0, repeat: 2400, paint: (ctx, on) => this.paintMeadow(ctx, on, 0, this.decorRows[0]) },
-      { parallax: 1.14, repeat: 2400, paint: (ctx, on) => this.paintMeadow(ctx, on, 1, this.decorRows[1]) },
-      { parallax: 1.28, repeat: 2400, paint: (ctx, on) => this.paintMeadow(ctx, on, 2, this.decorRows[2]) },
+  // Geometry of the scrolling tile layers. Only the rows that can actually be
+  // seen are kept: hills are cut where the opaque road takes over, and each
+  // meadow row is cut where the next row (painted on top of it) begins. This
+  // removes thousands of hidden transparent pixels that would otherwise be
+  // blended on every frame.
+  layerGeometry(viewW, viewH, groundY) {
+    const gy = groundY;
+    const depth = viewH - gy;
+    const edges = depth < 220.0 ? [28.0, 84.0] : [28.0, 130.0, 270.0];
+    const hillBottom = gy - 12.0;
+    const geoms = [
+      { parallax: 0.05, repeat: 2000, top: gy - 148.0 - 30 * 1.4 - 3, bottom: hillBottom },
+      { parallax: 0.12, repeat: 1800, top: gy - 100.0 - 30 * 1.4 - 48 * 0.75 - 4, bottom: hillBottom },
+      { parallax: 0.28, repeat: 2200, top: gy - 54.0 - 20 * 1.4 - 48 * 1.1 - 4, bottom: hillBottom },
+      { parallax: 1.0, repeat: 2400, top: gy - 21.0 - 2.5 * 1.4 - 12 - 4, bottom: gy + 26 },
     ];
-    // Portrait views are very tall; paint those tiles a little smaller so
-    // phones don't have to keep tens of megabytes of background canvases.
-    const tileScale = this.tall ? 0.6 : lowMemory ? 0.85 : 1.0;
+    const meadowParallax = [1.0, 1.14, 1.28];
+    for (let row = 0; row < edges.length; row++) {
+      const top = gy + edges[row] - 17.0;
+      const bottom = row + 1 < edges.length ? gy + edges[row + 1] + 8.0 : viewH + 2.0;
+      geoms.push({ parallax: meadowParallax[row], repeat: 2400, row, top, bottom });
+    }
+    for (const g of geoms) {
+      g.top = clamp(g.top, 0, viewH);
+      g.bottom = clamp(g.bottom, 0, viewH + 2.0);
+      if (g.bottom - g.top < 0.5) g.bottom = g.top;
+    }
+    return geoms;
+  }
+
+  // The largest tile density that keeps all background tiles within the
+  // memory budget. main.js uses this before sizing the canvas, so the game
+  // canvas and the tiles always share the same pixel density (1:1 blits).
+  tileScaleLimit(viewW, viewH, groundY) {
+    let area = 0;
+    for (const g of this.layerGeometry(viewW, viewH, groundY)) {
+      area += g.repeat * Math.max(0, g.bottom - g.top);
+    }
+    return Math.sqrt(TILE_PIXEL_BUDGET / Math.max(1, area));
+  }
+
+  buildLayers() {
+    const geoms = this.layerGeometry(this.view.x, this.view.y, this.groundY);
+    const paints = [
+      this.paintFarHills,
+      this.paintMiddleHills,
+      this.paintNearHills,
+      this.paintRoad,
+    ];
+    let naturalArea = 0;
+    for (const g of geoms) naturalArea += g.repeat * Math.max(0, g.bottom - g.top);
+
+    // Paint the tiles at the screen's real pixel density so each one is
+    // blitted 1:1 (no per-frame resampling). main.js already caps the canvas
+    // density to tileScaleLimit(), so the fit below is only a safety net.
+    const fit = Math.sqrt(TILE_PIXEL_BUDGET / Math.max(1, naturalArea));
+    const tileScale = fit >= this.sx ? this.sx : Math.max(0.35, fit);
+    this.tileScale = tileScale;
+
     this.layers = [];
-    for (const spec of specs) {
+    for (let i = 0; i < geoms.length; i++) {
+      const spec = geoms[i];
+      const logicalH = spec.bottom - spec.top;
+      if (logicalH <= 0.5) continue;
+      const paint = spec.row === undefined
+        ? paints[i]
+        : (ctx, on) => this.paintMeadow(ctx, on, spec.row, this.decorRows[spec.row]);
       const layer = {
         repeat: spec.repeat,
         parallax: spec.parallax,
         viewX: spec.repeat,
-        paint: spec.paint,
+        paint,
         scale: tileScale,
+        top: spec.top,
+        bottom: spec.bottom,
         canvas: document.createElement('canvas'),
       };
       layer.canvas.width = Math.max(1, Math.round(spec.repeat * tileScale));
-      layer.canvas.height = Math.max(1, Math.ceil(this.view.y * tileScale));
+      layer.canvas.height = Math.max(1, Math.ceil(logicalH * tileScale));
       const tctx = layer.canvas.getContext('2d');
-      tctx.setTransform(tileScale, 0, 0, tileScale, 0, 0);
-      spec.paint.call(this, tctx, layer);
+      tctx.setTransform(tileScale, 0, 0, tileScale, 0, -spec.top * tileScale);
+      layer.paint.call(this, tctx, layer);
       this.layers.push(layer);
     }
     this.paintedNight = this.night;
     this.pending = 0;
+    this.skyCanvas = null;
+    this.skyNight = -1;
   }
 
   repaintOne() {
@@ -704,9 +789,9 @@ class World {
     const layer = this.layers[this.turn % n];
     this.turn = (this.turn + 1) % n;
     const tctx = layer.canvas.getContext('2d');
-    const s = layer.scale;
-    tctx.setTransform(s, 0, 0, s, 0, 0);
-    tctx.clearRect(0, 0, layer.repeat, this.view.y);
+    tctx.setTransform(1, 0, 0, 1, 0, 0);
+    tctx.clearRect(0, 0, layer.canvas.width, layer.canvas.height);
+    tctx.setTransform(layer.scale, 0, 0, layer.scale, 0, -layer.top * layer.scale);
     layer.paint.call(this, tctx, layer);
   }
 
@@ -769,28 +854,75 @@ class World {
     }
 
     // hills
-    for (let i = 0; i < 3; i++) this.drawTile(ctx, this.layers[i]);
+    this.drawTiles(ctx, 0, 3);
     if (this.night < 1) this.paintVisitors(ctx);
     // path and meadow
-    for (let i = 3; i < this.layers.length; i++) this.drawTile(ctx, this.layers[i]);
+    this.drawTiles(ctx, 3, this.layers.length);
   }
 
-  drawTile(ctx, layer) {
-    const off = -mod(this.travel * layer.parallax, layer.repeat);
-    for (let x = off; x < this.view.x; x += layer.repeat) {
-      ctx.drawImage(layer.canvas, x, 0, layer.repeat, this.view.y);
+  drawTiles(ctx, from, to) {
+    // The caller's transform maps logical units to the physical canvas. Tiles
+    // are drawn in device pixels instead, so when they were painted at the
+    // screen's pixel density every tile is a plain integer-aligned 1:1 blit.
+    ctx.save();
+    ctx.setTransform(1, 0, 0, 1, 0, 0);
+    for (let i = from; i < to; i++) {
+      const layer = this.layers[i];
+      if (!layer) continue;
+      const canvas = layer.canvas;
+      const native = Math.abs(layer.scale - this.sx) < 1e-6;
+      const width = canvas.width * this.sx / layer.scale;
+      const height = canvas.height * this.sy / layer.scale;
+      const period = canvas.width / layer.scale;
+      const y = layer.top * this.sy;
+      const off = -mod(this.travel * layer.parallax, period) * this.sx;
+      if (native) {
+        const ix = Math.round(off);
+        const iy = Math.round(y);
+        for (let x = ix; x < this.pixelW; x += canvas.width) {
+          if (x + canvas.width > 0) ctx.drawImage(canvas, x, iy);
+        }
+      } else {
+        for (let x = off; x < this.pixelW; x += width) {
+          if (x + width > 0) ctx.drawImage(canvas, x, y, width, height);
+        }
+      }
     }
+    ctx.restore();
   }
 
   /* ---------- sky, sun, moon, clouds ---------- */
   paintSky(ctx) {
-    const top = this.mix('#FBDCC4', '#33456B');
-    const bottom = this.mix('#FFF4DA', '#5D7096');
-    const grad = ctx.createLinearGradient(0, 0, 0, this.groundY);
-    grad.addColorStop(0, css(top));
-    grad.addColorStop(1, css(bottom));
-    ctx.fillStyle = grad;
-    ctx.fillRect(0, 0, this.view.x, this.groundY);
+    // A linear gradient over a high-DPI canvas is one of the slowest fills in
+    // software-rendered Firefox, so keep the sky in a cached canvas at device
+    // resolution and blit it 1:1. It is only re-shaded when the night value
+    // changes noticeably (day/night transitions), not every frame.
+    const w = this.pixelW;
+    const skyH = Math.max(1, Math.ceil(this.groundY * this.sy));
+    if (!this.skyCanvas || this.skyCanvas.width !== w || this.skyCanvas.height !== skyH) {
+      this.skyCanvas = document.createElement('canvas');
+      this.skyCanvas.width = w;
+      this.skyCanvas.height = skyH;
+      this.skyNight = -1;
+    }
+    const skyDiff = Math.abs(this.night - this.skyNight);
+    if (this.skyNight < 0 || skyDiff >= 0.01 ||
+        (skyDiff > 0 && (this.night === 0 || this.night === 1))) {
+      this.skyNight = this.night;
+      const sctx = this.skyCanvas.getContext('2d', { alpha: false });
+      const top = this.mix('#FBDCC4', '#33456B');
+      const bottom = this.mix('#FFF4DA', '#5D7096');
+      const grad = sctx.createLinearGradient(0, 0, 0, skyH);
+      grad.addColorStop(0, css(top));
+      grad.addColorStop(1, css(bottom));
+      sctx.setTransform(1, 0, 0, 1, 0, 0);
+      sctx.fillStyle = grad;
+      sctx.fillRect(0, 0, w, skyH);
+    }
+    ctx.save();
+    ctx.setTransform(1, 0, 0, 1, 0, 0);
+    ctx.drawImage(this.skyCanvas, 0, 0);
+    ctx.restore();
   }
 
   paintSun(ctx) {
@@ -853,11 +985,13 @@ class World {
   }
 
   copies(on) {
-    return Math.ceil(on.viewX / on.repeat) + 1;
+    // The tile is exactly one repeat wide; anything painted past that is
+    // clipped by the canvas anyway.
+    return Math.max(1, Math.ceil(on.viewX / on.repeat));
   }
 
   paintStrip(ctx, on, color, height, wave, waves) {
-    const steps = Math.floor((on.viewX + on.repeat) / 12.0) + 2;
+    const steps = Math.floor(on.repeat / 12.0) + 2;
     const pts = [];
     for (let i = 0; i < steps; i++) {
       const x = i * 12.0;
@@ -1738,7 +1872,6 @@ function tinted(hexColor, alpha) {
   const tips = (navigator.maxTouchPoints || 0) > 0 ||
     'ontouchstart' in window ||
     (window.matchMedia && window.matchMedia('(pointer: coarse)').matches);
-  const lowMemory = tips;
 
   const world = new World();
   const course = new Course();
@@ -1942,7 +2075,35 @@ function tinted(hexColor, alpha) {
       dino.x = viewW / 2;
     }
 
-    world.setView(viewW, viewH, groundY, lowMemory);
+    // Render at device resolution (within a sane pixel budget) so the vector
+    // art stays crisp on high-density and 4K screens. The background tiles are
+    // painted at this same density so they can be blitted without resampling.
+    const dpr = Math.min(window.devicePixelRatio || 1, 2);
+    let pixelW = Math.max(1, Math.round(w * dpr));
+    let pixelH = Math.max(1, Math.round(h * dpr));
+    const budget = 5000000;
+    if (pixelW * pixelH > budget) {
+      const f = Math.sqrt(budget / (pixelW * pixelH));
+      pixelW = Math.round(pixelW * f);
+      pixelH = Math.round(pixelH * f);
+    }
+    // Never render the play field denser than the background tiles can be
+    // painted, so tiles are blitted 1:1 on every screen size and DPR.
+    const maxScale = world.tileScaleLimit(viewW, viewH, groundY);
+    const scaleNow = pixelW / viewW;
+    if (scaleNow > maxScale) {
+      const f = maxScale / scaleNow;
+      pixelW = Math.max(1, Math.floor(pixelW * f));
+      pixelH = Math.max(1, Math.floor(pixelH * f));
+    }
+    if (canvas.width !== pixelW || canvas.height !== pixelH) {
+      canvas.width = pixelW;
+      canvas.height = pixelH;
+    }
+    scaleX = pixelW / viewW;
+    scaleY = pixelH / viewH;
+
+    world.setView(viewW, viewH, groundY, pixelW, pixelH);
     course.viewWidth = viewW;
     course.dinoX = dinoX;
     course.groundY = groundY;
@@ -1953,24 +2114,6 @@ function tinted(hexColor, alpha) {
     // the compact CSS HUD card in portrait and in touch landscape.
     const uiScale = w / viewW;
     hint.style.top = Math.max(150 * uiScale, tall ? 112 : 132) + 'px';
-
-    // Render at device resolution (within a sane pixel budget) so the vector
-    // art stays crisp on high-density and 4K screens.
-    const dpr = Math.min(window.devicePixelRatio || 1, 2);
-    let pixelW = Math.max(1, Math.round(w * dpr));
-    let pixelH = Math.max(1, Math.round(h * dpr));
-    const budget = 5000000;
-    if (pixelW * pixelH > budget) {
-      const f = Math.sqrt(budget / (pixelW * pixelH));
-      pixelW = Math.round(pixelW * f);
-      pixelH = Math.round(pixelH * f);
-    }
-    if (canvas.width !== pixelW || canvas.height !== pixelH) {
-      canvas.width = pixelW;
-      canvas.height = pixelH;
-    }
-    scaleX = pixelW / viewW;
-    scaleY = pixelH / viewH;
   }
 
   function queueResize() {
