@@ -168,13 +168,15 @@ kbd {
   background: var(--text);
 }
 
+/* On phones the button sits in the bottom-right corner, under the run lane,
+   where the right thumb rests naturally and the dino and obstacles stay clear. */
 .duck-btn {
   position: absolute;
-  left: 22px;
-  bottom: 26px;
-  width: 146px;
-  height: 88px;
-  border-radius: 28px;
+  right: max(18px, env(safe-area-inset-right));
+  bottom: max(18px, env(safe-area-inset-bottom));
+  width: clamp(104px, 28vw, 132px);
+  height: clamp(64px, 18vw, 82px);
+  border-radius: 26px;
   background: var(--cream);
   box-shadow: 0 5px 0 var(--shadow);
   display: flex;
@@ -182,15 +184,28 @@ kbd {
   align-items: center;
   justify-content: center;
   gap: 2px;
-  font-size: 22px;
+  font-size: clamp(18px, 5.2vw, 23px);
   font-weight: 800;
   color: var(--text);
   cursor: pointer;
   touch-action: none;
 }
-.duck-btn svg { width: 1.05em; height: 1.05em; display: block; }
+.duck-btn svg { width: 1.25em; height: 1.25em; display: block; }
 .duck-btn.pressed { background: #CFE6C2; }
 body:not(.touch) .duck-btn { display: none !important; }
+
+@media (orientation: landscape) {
+  .duck-btn {
+    right: max(14px, env(safe-area-inset-right));
+    bottom: max(10px, env(safe-area-inset-bottom));
+    width: clamp(86px, 13vw, 118px);
+    height: clamp(46px, 12vh, 60px);
+    border-radius: 22px;
+    font-size: clamp(16px, 4.2vh, 20px);
+    gap: 0;
+  }
+  .duck-btn svg { width: .95em; height: .95em; }
+}
 
 /* ---------- main menu ---------- */
 .menu-center {
@@ -365,7 +380,6 @@ body.touch .controls-touch { display: grid !important; }
   .subtitle { font-size: 21px; }
   .controls-card { bottom: 12px; }
   .hint { font-size: clamp(15px, 4.8vw, 21px); padding: 7px 14px 9px; }
-  .duck-btn svg { width: 1.25em; height: 1.25em; }
   .panel { padding: 24px 22px 28px; min-width: 0; width: min(92vw, 360px); }
   .btn-block { min-width: 0; width: 100%; }
 }

@@ -1884,13 +1884,6 @@ function tinted(hexColor, alpha) {
     setSound(on) {
       soundBtn.textContent = on ? 'Sound: On' : 'Sound: Off';
     },
-
-    isOnDuckButton(x, y) {
-      const r = duckBtn.getBoundingClientRect();
-      if (r.width === 0 || r.height === 0) return false;
-      return x >= r.left - 20 && x <= r.right + 20 &&
-        y >= r.top - 20 && y <= r.bottom + 20;
-    },
   };
 
   let hudScoreCache = null;
@@ -1955,26 +1948,11 @@ function tinted(hexColor, alpha) {
     course.groundY = groundY;
     dino.setGround(groundY);
 
-    // Place the touch controls and hint at the same logical positions as the
-    // Godot layout, converted to CSS pixels.
+    // The duck button is placed by CSS in the bottom-right corner (safe-area
+    // aware). Only the hint needs a JS position: these floors keep it clear of
+    // the compact CSS HUD card in portrait and in touch landscape.
     const uiScale = w / viewW;
-    if (tall) {
-      duckBtn.style.left = (28 * uiScale) + 'px';
-      duckBtn.style.top = ((groundY + 90) * uiScale) + 'px';
-      duckBtn.style.width = (170 * uiScale) + 'px';
-      duckBtn.style.height = (130 * uiScale) + 'px';
-      duckBtn.style.fontSize = (24 * uiScale) + 'px';
-    } else {
-      duckBtn.style.left = (28 * uiScale) + 'px';
-      duckBtn.style.top = ((viewH - 108) * uiScale) + 'px';
-      duckBtn.style.width = (150 * uiScale) + 'px';
-      duckBtn.style.height = (92 * uiScale) + 'px';
-      duckBtn.style.fontSize = (22 * uiScale) + 'px';
-    }
-    duckBtn.style.bottom = 'auto';
-    // In portrait the CSS HUD card is larger than the logical 640-wide one,
-    // so keep the hint safely below it.
-    hint.style.top = (tall ? Math.max(150 * uiScale, 108) : 150 * uiScale) + 'px';
+    hint.style.top = Math.max(150 * uiScale, tall ? 112 : 132) + 'px';
 
     // Render at device resolution (within a sane pixel budget) so the vector
     // art stays crisp on high-density and 4K screens.
@@ -2155,12 +2133,9 @@ function tinted(hexColor, alpha) {
     if (state !== State.RUNNING) return;
     if (e.pointerType === 'mouse' && e.button !== 0) return;
     e.preventDefault();
-    if (ui.isOnDuckButton(e.clientX, e.clientY)) {
-      duckPointerId = e.pointerId;
-      ui.setDuckPressed(true);
-    } else {
-      dino.pressJump();
-    }
+    // Any tap on the open canvas jumps; ducking is only on the Duck button
+    // itself, so a slightly-off tap near the button can never turn into a duck.
+    dino.pressJump();
   });
 
   duckBtn.addEventListener('pointerdown', (e) => {
