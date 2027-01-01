@@ -70,7 +70,10 @@
   }
 
   let stored = false;
-  try { stored = sessionStorage.getItem(STORE_KEY) === '1'; } catch (e) {}
+  try {
+    stored = localStorage.getItem(STORE_KEY) === '1' || sessionStorage.getItem(STORE_KEY) === '1';
+    if (stored) localStorage.setItem(STORE_KEY, '1');
+  } catch (e) {}
   if (stored) {
     openApp();
     return;
@@ -105,7 +108,10 @@
     try {
       const digest = await derive(passphrase);
       if (equalBytes(digest, b64ToBytes(HASH_B64))) {
-        try { sessionStorage.setItem(STORE_KEY, '1'); } catch (err) {}
+        try {
+          localStorage.setItem(STORE_KEY, '1');
+          sessionStorage.removeItem(STORE_KEY);
+        } catch (err) {}
         setMsg('', false);
         setBusy(false);
         openApp();
