@@ -19,7 +19,27 @@
 <body>
 <div class="bg" aria-hidden="true"><span class="orb orb-1"></span><span class="orb orb-2"></span><span class="orb orb-3"></span></div>
 
-<main class="wrap">
+<div class="gate" id="gate" role="dialog" aria-modal="true" aria-labelledby="gate-title">
+  <form class="gate-card" id="gate-form" novalidate>
+    <div class="gate-icon" aria-hidden="true"><svg viewBox="0 0 32 32"><path d="M6 20.5l5-10 4.5 7.5 2.5-4 3.5 6.5 3-5" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
+    <div class="eyebrow"><span class="eyebrow-dot"></span>Private activity dashboard</div>
+    <h1 id="gate-title">Activity <span class="grad">Observatory</span></h1>
+    <p class="gate-sub">This dashboard is locked. Enter your passphrase to view it.</p>
+    <input type="hidden" name="username" autocomplete="username" value="observatory">
+    <label class="gate-label" for="gate-pass">Passphrase</label>
+    <div class="gate-field">
+      <input class="gate-input" id="gate-pass" name="passphrase" type="password" autocomplete="current-password" autocapitalize="off" autocorrect="off" spellcheck="false" placeholder="Enter passphrase" required aria-describedby="gate-msg">
+      <button class="gate-eye" id="gate-eye" type="button" aria-label="Show passphrase" aria-pressed="false" title="Show passphrase">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2.2 12s3.6-6.5 9.8-6.5S21.8 12 21.8 12s-3.6 6.5-9.8 6.5S2.2 12 2.2 12z" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"/><circle cx="12" cy="12" r="2.7" fill="none" stroke="currentColor" stroke-width="1.7"/></svg>
+      </button>
+    </div>
+    <p class="gate-msg" id="gate-msg" role="status" aria-live="polite"></p>
+    <button class="gate-submit" id="gate-submit" type="submit">Unlock dashboard</button>
+    <p class="gate-foot">Verified locally in your browser · no data loads until unlocked</p>
+  </form>
+</div>
+
+<main class="wrap" id="app" hidden>
   <header class="hero">
     <div class="hero-top">
       <div class="identity">
@@ -237,6 +257,7 @@
 </main>
 
 <div class="tooltip" id="tooltip" role="status" aria-hidden="true"></div>
+<script src="gate.js"></script>
 <script src="app.js"></script>
 </body>
 </html>

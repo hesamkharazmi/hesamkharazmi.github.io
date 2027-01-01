@@ -1201,6 +1201,11 @@
     ['github', 'codeforces', 'atcoder'].forEach(loadPlatform);
   }
 
-  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init);
-  else init();
+  function boot() {
+    if (document.documentElement.dataset.unlocked === '1') init();
+    else window.addEventListener('observatory:unlock', init, { once: true });
+  }
+
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', boot);
+  else boot();
 })();
