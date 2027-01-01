@@ -56,7 +56,7 @@
     <section class="panel" id="panel-github" data-platform="github" style="--accent:#3ddc84;--accent-rgb:61,220,132" aria-labelledby="gh-name">
       <header class="p-head">
         <div class="p-id">
-          <span class="badge" aria-hidden="true">GH</span>
+          <span class="logo-badge logo-github" aria-hidden="true"><svg viewBox="0 0 24 24"><path fill="currentColor" d="M12 .297c-6.63 0-12 5.373-12 12 0 5.303 3.438 9.8 8.205 11.385.6.113.82-.258.82-.577 0-.285-.01-1.04-.015-2.04-3.338.724-4.042-1.61-4.042-1.61C4.422 18.07 3.633 17.7 3.633 17.7c-1.087-.744.084-.729.084-.729 1.205.084 1.838 1.236 1.838 1.236 1.07 1.835 2.809 1.305 3.495.998.108-.776.417-1.305.76-1.605-2.665-.3-5.466-1.332-5.466-5.93 0-1.31.465-2.38 1.235-3.22-.135-.303-.54-1.523.105-3.176 0 0 1.005-.322 3.3 1.23.96-.267 1.98-.399 3-.405 1.02.006 2.04.138 3 .405 2.28-1.552 3.285-1.23 3.285-1.23.645 1.653.24 2.873.12 3.176.765.84 1.23 1.91 1.23 3.22 0 4.61-2.805 5.625-5.475 5.92.42.36.81 1.096.81 2.22 0 1.606-.015 2.896-.015 3.286 0 .315.21.69.825.57C20.565 22.092 24 17.592 24 12.297c0-6.627-5.373-12-12-12"/></svg></span>
           <div class="p-name">
             <div class="p-title-row"><h2 id="gh-name">GitHub</h2><span class="live-dot" title="Live data"></span></div>
             <a class="handle" href="https://github.com/hesamkharazmi" target="_blank" rel="noopener noreferrer">@hesamkharazmi</a>
@@ -93,6 +93,7 @@
           <div class="tiles" id="gh-tiles"></div>
           <div class="extra" id="gh-extra"></div>
         </aside>
+        <div class="chart-row cols-2" id="gh-row"></div>
       </div>
       <div class="panel-error" id="gh-error" hidden>
         <span class="err-icon" aria-hidden="true">!</span>
@@ -105,7 +106,7 @@
     <section class="panel" id="panel-codeforces" data-platform="codeforces" style="--accent:#5b9dff;--accent-rgb:91,157,255" aria-labelledby="cf-name">
       <header class="p-head">
         <div class="p-id">
-          <span class="badge" aria-hidden="true">CF</span>
+          <span class="logo-badge logo-codeforces" aria-hidden="true"><svg viewBox="0 0 148 117"><defs><linearGradient id="cfg1" gradientUnits="userSpaceOnUse" x1="0" y1="74" x2="39.4" y2="74"><stop offset="0" stop-color="#F6C43D"/><stop offset="1" stop-color="#FCD975"/></linearGradient><linearGradient id="cfg2" gradientUnits="userSpaceOnUse" x1="54.3" y1="57.7" x2="93.6" y2="57.7"><stop offset="0" stop-color="#1480C4"/><stop offset="1" stop-color="#1C99D4"/></linearGradient><linearGradient id="cfg3" gradientUnits="userSpaceOnUse" x1="108.4" y1="80.3" x2="147.7" y2="80.3"><stop offset="0" stop-color="#B11E26"/><stop offset="1" stop-color="#C21C24"/></linearGradient></defs><path fill="url(#cfg1)" d="M30.3,32.7H9c-5,0-9,4.1-9,9v64.7c0,5,4.1,9,9,9h21.3c5,0,9-4.1,9-9V41.7C39.4,36.7,35.3,32.7,30.3,32.7z"/><path fill="url(#cfg2)" d="M84.6,0H63.3c-5,0-9,4.1-9,9v97.4c0,5,4.1,9,9,9h21.3c5,0,9-4.1,9-9V9C93.6,4.1,89.6,0,84.6,0z"/><path fill="url(#cfg3)" d="M138.7,45.1h-21.3c-5,0-9,4.1-9,9v52.3c0,5,4.1,9,9,9h21.3c5,0,9-4.1,9-9V54.1C147.7,49.1,143.7,45.1,138.7,45.1z"/></svg></span>
           <div class="p-name">
             <div class="p-title-row"><h2 id="cf-name">Codeforces</h2><span class="live-dot" title="Live data"></span></div>
             <a class="handle" href="https://codeforces.com/profile/Bstboy" target="_blank" rel="noopener noreferrer">@Bstboy</a>
@@ -143,6 +144,7 @@
           <div class="tiles" id="cf-tiles"></div>
           <div class="extra" id="cf-extra"></div>
         </aside>
+        <div class="chart-row" id="cf-row"></div>
       </div>
       <div class="panel-error" id="cf-error" hidden>
         <span class="err-icon" aria-hidden="true">!</span>
@@ -155,7 +157,7 @@
     <section class="panel" id="panel-atcoder" data-platform="atcoder" style="--accent:#ffb545;--accent-rgb:255,181,69" aria-labelledby="ac-name">
       <header class="p-head">
         <div class="p-id">
-          <span class="badge" aria-hidden="true">AC</span>
+          <span class="logo-badge logo-atcoder" aria-hidden="true"><img src="atcoder-logo.png" alt="" width="128" height="128"></span>
           <div class="p-name">
             <div class="p-title-row"><h2 id="ac-name">AtCoder</h2><span class="live-dot" title="Live data"></span></div>
             <a class="handle" href="https://atcoder.jp/users/Bstboy" target="_blank" rel="noopener noreferrer">@Bstboy</a>
@@ -192,6 +194,7 @@
           <div class="tiles" id="ac-tiles"></div>
           <div class="extra" id="ac-extra"></div>
         </aside>
+        <div class="chart-row" id="ac-row"></div>
       </div>
       <div class="panel-error" id="ac-error" hidden>
         <span class="err-icon" aria-hidden="true">!</span>
@@ -201,6 +204,31 @@
     </section>
 
   </div>
+
+  <!-- Daily chain challenge -->
+  <section class="chain" id="chain" aria-labelledby="chain-title">
+    <div class="chain-left">
+      <div class="eyebrow"><span class="eyebrow-dot"></span>Daily challenge</div>
+      <h2 id="chain-title">Keep the <span class="grad">chain</span> alive.</h2>
+      <p class="chain-status" id="chain-status">Checking today’s links…</p>
+      <div class="chain-meter">
+        <div class="chain-meter-head">
+          <div class="chain-count">
+            <span class="chain-num" id="chain-current">—</span>
+            <div class="chain-count-meta"><span>day streak</span><small id="chain-best">GitHub</small></div>
+          </div>
+          <div class="chain-next" id="chain-next">Loading…</div>
+        </div>
+        <div class="chain-track" role="progressbar" aria-label="Progress to next streak milestone" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" id="chain-progress"><i id="chain-fill"></i></div>
+        <div class="chain-marks" id="chain-marks"></div>
+      </div>
+    </div>
+    <div class="chain-right">
+      <div class="extra-head mission-head"><span>Today’s mission</span><span class="extra-hint" id="mission-date"></span></div>
+      <div class="mission-list" id="mission-list"></div>
+      <p class="chain-quote" id="chain-quote"></p>
+    </div>
+  </section>
 
   <footer class="foot">
     <span>Live public data from GitHub, Codeforces &amp; AtCoder · computed locally in your timezone</span>
