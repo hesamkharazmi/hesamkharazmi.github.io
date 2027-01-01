@@ -1,0 +1,214 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow, noarchive, nosnippet">
+<meta name="googlebot" content="noindex, nofollow">
+<meta name="referrer" content="no-referrer">
+<meta name="description" content="Private live activity dashboard for GitHub, Codeforces and AtCoder.">
+<meta name="color-scheme" content="dark">
+<meta name="theme-color" content="#05070c">
+<title>Activity Observatory</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='9' fill='%23070b12'/%3E%3Cpath d='M9 21l5-10 4 7 2-3 3 6' fill='none' stroke='%233ddc84' stroke-width='2.4' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600;700&family=Space+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<div class="bg" aria-hidden="true"><span class="orb orb-1"></span><span class="orb orb-2"></span><span class="orb orb-3"></span></div>
+
+<main class="wrap">
+  <header class="hero">
+    <div class="hero-top">
+      <div class="identity">
+        <div class="avatar">
+          <img src="https://github.com/hesamkharazmi.png?size=160" alt="" width="64" height="64" referrerpolicy="no-referrer" onerror="this.remove();this.parentElement.classList.add('fallback')">
+        </div>
+        <div class="identity-copy">
+          <div class="eyebrow"><span class="eyebrow-dot"></span>Private activity dashboard</div>
+          <h1>Activity <span class="grad">Observatory</span></h1>
+          <p class="sub">Live signals from GitHub, Codeforces &amp; AtCoder for <b>@hesamkharazmi</b></p>
+        </div>
+      </div>
+      <div class="sync-box">
+        <div class="sync-meta">
+          <span class="sync-label">Last synced</span>
+          <span class="sync-time" id="sync-time">—</span>
+        </div>
+        <button class="refresh" id="refresh" type="button" aria-label="Refresh all data" title="Refresh all data">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20.5 12a8.5 8.5 0 1 1-2.5-6M20.5 3.5V9h-5.5" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        </button>
+      </div>
+    </div>
+    <div class="status-row">
+      <div class="status-chip loading" data-source="github"><span class="dot"></span><span class="s-name">GitHub</span><span class="s-val">connecting…</span></div>
+      <div class="status-chip loading" data-source="codeforces"><span class="dot"></span><span class="s-name">Codeforces</span><span class="s-val">connecting…</span></div>
+      <div class="status-chip loading" data-source="atcoder"><span class="dot"></span><span class="s-name">AtCoder</span><span class="s-val">connecting…</span></div>
+      <span class="status-note"><b id="online-count">0</b> / 3 sources live</span>
+    </div>
+  </header>
+
+  <div class="platforms">
+
+    <!-- GitHub -->
+    <section class="panel" id="panel-github" data-platform="github" style="--accent:#3ddc84;--accent-rgb:61,220,132" aria-labelledby="gh-name">
+      <header class="p-head">
+        <div class="p-id">
+          <span class="badge" aria-hidden="true">GH</span>
+          <div class="p-name">
+            <div class="p-title-row"><h2 id="gh-name">GitHub</h2><span class="live-dot" title="Live data"></span></div>
+            <a class="handle" href="https://github.com/hesamkharazmi" target="_blank" rel="noopener noreferrer">@hesamkharazmi</a>
+          </div>
+        </div>
+        <div class="headline">
+          <div class="headline-main"><span class="headline-value" id="gh-headline-value">—</span><span class="headline-unit" id="gh-headline-unit"></span></div>
+          <div class="headline-sub" id="gh-headline-sub">Syncing live data…</div>
+        </div>
+      </header>
+      <div class="p-body" id="gh-body">
+        <div class="hm-col">
+          <div class="hm-top">
+            <span class="hm-title">Contribution calendar</span>
+            <div class="range-tabs" id="gh-tabs" role="tablist" aria-label="GitHub time range"></div>
+          </div>
+          <div class="hm-scroll" id="gh-scroll">
+            <div class="hm-canvas">
+              <div class="hm-months" id="gh-months" aria-hidden="true"></div>
+              <div class="hm-body">
+                <div class="hm-weekdays" aria-hidden="true"><span style="grid-row:2">Mon</span><span style="grid-row:4">Wed</span><span style="grid-row:6">Fri</span></div>
+                <div class="hm-grid" id="gh-grid" data-platform="github" role="img" aria-label="GitHub contribution heatmap"></div>
+              </div>
+            </div>
+          </div>
+          <div class="hm-foot">
+            <span class="hm-range" id="gh-range-label">Loading…</span>
+            <span class="hm-total" id="gh-range-total"></span>
+            <span class="hm-legend" aria-label="Activity level legend"><span>Less</span><i class="lv0"></i><i class="lv1"></i><i class="lv2"></i><i class="lv3"></i><i class="lv4"></i><span>More</span></span>
+          </div>
+          <div class="hm-left-extra" id="gh-left-extra" hidden></div>
+        </div>
+        <aside class="stats-col">
+          <div class="tiles" id="gh-tiles"></div>
+          <div class="extra" id="gh-extra"></div>
+        </aside>
+      </div>
+      <div class="panel-error" id="gh-error" hidden>
+        <span class="err-icon" aria-hidden="true">!</span>
+        <div class="err-copy"><strong>Couldn’t reach GitHub</strong><p id="gh-error-msg">The public API didn’t respond.</p></div>
+        <button class="retry-btn" type="button" data-retry="github">Retry</button>
+      </div>
+    </section>
+
+    <!-- Codeforces -->
+    <section class="panel" id="panel-codeforces" data-platform="codeforces" style="--accent:#5b9dff;--accent-rgb:91,157,255" aria-labelledby="cf-name">
+      <header class="p-head">
+        <div class="p-id">
+          <span class="badge" aria-hidden="true">CF</span>
+          <div class="p-name">
+            <div class="p-title-row"><h2 id="cf-name">Codeforces</h2><span class="live-dot" title="Live data"></span></div>
+            <a class="handle" href="https://codeforces.com/profile/Bstboy" target="_blank" rel="noopener noreferrer">@Bstboy</a>
+          </div>
+        </div>
+        <div class="headline">
+          <div class="headline-main"><span class="headline-value" id="cf-headline-value">—</span><span class="headline-unit" id="cf-headline-unit"></span></div>
+          <div class="headline-sub" id="cf-headline-sub">Syncing live data…</div>
+        </div>
+      </header>
+      <div class="p-body" id="cf-body">
+        <div class="hm-col">
+          <div class="hm-top">
+            <span class="hm-title">Submission heatmap</span>
+            <div class="range-tabs" id="cf-tabs" role="tablist" aria-label="Codeforces time range"></div>
+          </div>
+          <div class="hm-scroll" id="cf-scroll">
+            <div class="hm-canvas">
+              <div class="hm-months" id="cf-months" aria-hidden="true"></div>
+              <div class="hm-body">
+                <div class="hm-weekdays" aria-hidden="true"><span style="grid-row:2">Mon</span><span style="grid-row:4">Wed</span><span style="grid-row:6">Fri</span></div>
+                <div class="hm-grid" id="cf-grid" data-platform="codeforces" role="img" aria-label="Codeforces submission heatmap"></div>
+              </div>
+            </div>
+          </div>
+          <div class="hm-foot">
+            <span class="hm-range" id="cf-range-label">Loading…</span>
+            <span class="hm-total" id="cf-range-total"></span>
+            <span class="hm-legend" aria-label="Activity level legend"><span>Less</span><i class="lv0"></i><i class="lv1"></i><i class="lv2"></i><i class="lv3"></i><i class="lv4"></i><span>More</span></span>
+          </div>
+          <div class="hm-left-extra" id="cf-left-extra" hidden></div>
+          <div class="hm-insights" id="cf-insights" hidden></div>
+        </div>
+        <aside class="stats-col">
+          <div class="tiles" id="cf-tiles"></div>
+          <div class="extra" id="cf-extra"></div>
+        </aside>
+      </div>
+      <div class="panel-error" id="cf-error" hidden>
+        <span class="err-icon" aria-hidden="true">!</span>
+        <div class="err-copy"><strong>Couldn’t reach Codeforces</strong><p id="cf-error-msg">The public API didn’t respond.</p></div>
+        <button class="retry-btn" type="button" data-retry="codeforces">Retry</button>
+      </div>
+    </section>
+
+    <!-- AtCoder -->
+    <section class="panel" id="panel-atcoder" data-platform="atcoder" style="--accent:#ffb545;--accent-rgb:255,181,69" aria-labelledby="ac-name">
+      <header class="p-head">
+        <div class="p-id">
+          <span class="badge" aria-hidden="true">AC</span>
+          <div class="p-name">
+            <div class="p-title-row"><h2 id="ac-name">AtCoder</h2><span class="live-dot" title="Live data"></span></div>
+            <a class="handle" href="https://atcoder.jp/users/Bstboy" target="_blank" rel="noopener noreferrer">@Bstboy</a>
+          </div>
+        </div>
+        <div class="headline">
+          <div class="headline-main"><span class="headline-value" id="ac-headline-value">—</span><span class="headline-unit" id="ac-headline-unit"></span></div>
+          <div class="headline-sub" id="ac-headline-sub">Syncing live data…</div>
+        </div>
+      </header>
+      <div class="p-body" id="ac-body">
+        <div class="hm-col">
+          <div class="hm-top">
+            <span class="hm-title">Submission heatmap</span>
+            <div class="range-tabs" id="ac-tabs" role="tablist" aria-label="AtCoder time range"></div>
+          </div>
+          <div class="hm-scroll" id="ac-scroll">
+            <div class="hm-canvas">
+              <div class="hm-months" id="ac-months" aria-hidden="true"></div>
+              <div class="hm-body">
+                <div class="hm-weekdays" aria-hidden="true"><span style="grid-row:2">Mon</span><span style="grid-row:4">Wed</span><span style="grid-row:6">Fri</span></div>
+                <div class="hm-grid" id="ac-grid" data-platform="atcoder" role="img" aria-label="AtCoder submission heatmap"></div>
+              </div>
+            </div>
+          </div>
+          <div class="hm-foot">
+            <span class="hm-range" id="ac-range-label">Loading…</span>
+            <span class="hm-total" id="ac-range-total"></span>
+            <span class="hm-legend" aria-label="Activity level legend"><span>Less</span><i class="lv0"></i><i class="lv1"></i><i class="lv2"></i><i class="lv3"></i><i class="lv4"></i><span>More</span></span>
+          </div>
+          <div class="hm-left-extra" id="ac-left-extra" hidden></div>
+        </div>
+        <aside class="stats-col">
+          <div class="tiles" id="ac-tiles"></div>
+          <div class="extra" id="ac-extra"></div>
+        </aside>
+      </div>
+      <div class="panel-error" id="ac-error" hidden>
+        <span class="err-icon" aria-hidden="true">!</span>
+        <div class="err-copy"><strong>Couldn’t reach AtCoder</strong><p id="ac-error-msg">The public API didn’t respond.</p></div>
+        <button class="retry-btn" type="button" data-retry="atcoder">Retry</button>
+      </div>
+    </section>
+
+  </div>
+
+  <footer class="foot">
+    <span>Live public data from GitHub, Codeforces &amp; AtCoder · computed locally in your timezone</span>
+    <span class="foot-right">Unlisted &amp; noindex</span>
+  </footer>
+</main>
+
+<div class="tooltip" id="tooltip" role="status" aria-hidden="true"></div>
+<script src="app.js"></script>
+</body>
+</html>
